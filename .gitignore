@@ -1,0 +1,41 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/.utmp/
+*.csproj
+*.sln
+*.slnx
+.vs/
+.vscode/
+
+# Local only
+/Backups/
+*.apk
+*.log
+*.keystore
+*.jks
+
+# QA: keep the scripts and reports, not the results
+/QA/build_v1/
+/QA/runs/
+/QA/testsongs/
+/QA/v2/
+/QA/walls/
+/QA/v3/*/
+/QA/v3/*.xml
+/QA/v3/*.exit
+/QA/v3/sheet*.png
+/QA/v3/manifest.*
+/QA/manifest.*
+__pycache__/
+
+# Songs are not ours to publish: keep the audio files on this PC (the maps are in the repo)
+/Assets/_Project/Brands/*/music/**/*.wav
+/Assets/_Project/Brands/*/music/**/*.mp3
+/Assets/_Project/Brands/*/music/**/*.ogg
+/Assets/_Project/Brands/*/music/**/*.egg

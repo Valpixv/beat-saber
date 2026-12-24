@@ -1,0 +1,14 @@
+{
+    "name": "BoothSaber.MetaPlatform",
+    "rootNamespace": "BoothSaber.MetaXR",
+    "references": [ "BoothSaber", "Oculus.Platform" ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true,
+    "defineConstraints": [ "META_PLATFORM_SDK" ],
+    "versionDefines": [
+        { "name": "com.meta.xr.sdk.platform", "expression": "1.0.0", "define": "META_PLATFORM_SDK" }
+    ],
+    "noEngineReferences": false
+}

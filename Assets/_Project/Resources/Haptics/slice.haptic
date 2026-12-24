@@ -1,0 +1,85 @@
+{
+  "version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+  },
+  "metadata": {
+    "author": "Booth Saber",
+    "editor": "",
+    "source": "",
+    "project": "",
+    "tags": [],
+    "description": "A cut: one hard bite, then small ticks"
+  },
+  "signals": {
+    "continuous": {
+      "envelopes": {
+        "amplitude": [
+          {
+            "time": 0,
+            "amplitude": 0
+          },
+          {
+            "time": 0.003,
+            "amplitude": 0.95,
+            "emphasis": {
+              "amplitude": 1,
+              "frequency": 1
+            }
+          },
+          {
+            "time": 0.019,
+            "amplitude": 0.45
+          },
+          {
+            "time": 0.038,
+            "amplitude": 0.22
+          },
+          {
+            "time": 0.053,
+            "amplitude": 0.16,
+            "emphasis": {
+              "amplitude": 0.3,
+              "frequency": 0.9
+            }
+          },
+          {
+            "time": 0.071,
+            "amplitude": 0.1
+          },
+          {
+            "time": 0.088,
+            "amplitude": 0.1,
+            "emphasis": {
+              "amplitude": 0.2,
+              "frequency": 1
+            }
+          },
+          {
+            "time": 0.123,
+            "amplitude": 0
+          }
+        ],
+        "frequency": [
+          {
+            "time": 0,
+            "frequency": 1
+          },
+          {
+            "time": 0.005,
+            "frequency": 0.25
+          },
+          {
+            "time": 0.038,
+            "frequency": 0.3
+          },
+          {
+            "time": 0.123,
+            "frequency": 0.7
+          }
+        ]
+      }
+    }
+  }
+}

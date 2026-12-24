@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dba81c4fd50bb74e8741d7e89626554, type: 3}
+  m_Name: FinTechClub
+  m_EditorClassIdentifier: BoothSaber::BoothSaber.BrandPack
+  brandId: fintech-demo
+  brandName: FinTech Club
+  logo: {fileID: 0}
+  tagline: Cut through the market noise!
+  leftColor: {r: 0.1, g: 0.75, b: 0.45, a: 1}
+  rightColor: {r: 0.95, g: 0.75, b: 0.15, a: 1}
+  accentColor: {r: 0.85, g: 1, b: 0.9, a: 1}
+  bombColor: {r: 0.12, g: 0.12, b: 0.14, a: 1}
+  missColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
+  voidColor: {r: 0.01, g: 0.04, b: 0.03, a: 1}
+  panelColor: {r: 0.02, g: 0.08, b: 0.06, a: 0.88}
+  leftNotePrefab: {fileID: 0}
+  rightNotePrefab: {fileID: 0}
+  bombPrefab: {fileID: 0}
+  saberPrefab: {fileID: 0}
+  sliceMaterial: {fileID: 0}
+  hitVfx: {fileID: 0}
+  missVfx: {fileID: 0}
+  comboVfx: {fileID: 0}
+  hitSounds: []
+  missSound: {fileID: 0}
+  bombSound: {fileID: 0}
+  comboSound: {fileID: 0}
+  bgLoop: {fileID: 0}
+  hapticHit:
+    amplitude: 0.55
+    seconds: 0.05
+  hapticPerfect:
+    amplitude: 1
+    seconds: 0.06
+  hapticBomb:
+    amplitude: 1
+    seconds: 0.35
+  hapticHitClip: {fileID: 0}
+  hapticBombClip: {fileID: 0}
+  environmentProps: []
+  leaderboardTitle: Market Makers
+  prizeText: Top score at 8pm wins a club hoodie
+  collectEmail: 1
+  emailConsentText: 'Optional: leave your email and {brand} may contact you about this event. It is used only for this event and deleted afterwards.'

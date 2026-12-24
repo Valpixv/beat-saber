@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dba81c4fd50bb74e8741d7e89626554, type: 3}
+  m_Name: _Default
+  m_EditorClassIdentifier: BoothSaber::BoothSaber.BrandPack
+  brandId: demo
+  displayName: 
+  packageSuffix: 
+  appIcon: {fileID: 0}
+  brandName: Demo Co
+  logo: {fileID: 0}
+  logoTintMode: 0
+  tagline: Slice the beat. Top the board.
+  leftColor: {r: 0.95, g: 0.15, b: 0.2, a: 1}
+  rightColor: {r: 0.15, g: 0.45, b: 1, a: 1}
+  accentColor: {r: 1, g: 1, b: 1, a: 1}
+  bombColor: {r: 0.12, g: 0.12, b: 0.14, a: 1}
+  missColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
+  voidColor: {r: 0.02, g: 0.02, b: 0.05, a: 1}
+  wallColor: {r: 0, g: 0, b: 0, a: 1}
+  panelColor: {r: 0.05, g: 0.06, b: 0.1, a: 0.85}
+  leftNotePrefab: {fileID: 0}
+  rightNotePrefab: {fileID: 0}
+  bombPrefab: {fileID: 0}
+  saberPrefab: {fileID: 0}
+  sliceMaterial: {fileID: 0}
+  impactStrength: 1
+  hitVfx: {fileID: 0}
+  missVfx: {fileID: 0}
+  comboVfx: {fileID: 0}
+  hitSounds: []
+  missSound: {fileID: 0}
+  bombSound: {fileID: 0}
+  comboSound: {fileID: 0}
+  bgLoop: {fileID: 0}
+  wallHitSound: {fileID: 0}
+  hapticHit:
+    amplitude: 0.55
+    seconds: 0.05
+  hapticPerfect:
+    amplitude: 1
+    seconds: 0.06
+  hapticBomb:
+    amplitude: 1
+    seconds: 0.35
+  hapticHitClip: {fileID: 0}
+  hapticBombClip: {fileID: 0}
+  hapticWallClip: {fileID: 0}
+  hapticSaberWallClip: {fileID: 0}
+  hapticWall:
+    amplitude: 0.5
+    seconds: 0.15
+  environment: 0
+  environmentPrefab: {fileID: 0}
+  wallStyle: 0
+  wallMaterial: {fileID: 0}
+  wallLogo: 1
+  environmentProps: []
+  playlist:
+  - songId: asapprend
+    licenceNote: Test track supplied by the owner on 2026-12-23. Check the rights before using it at an event.
+  defaultLevel: easy
+  defaultView: 0
+  operatorPin: 
+  saberAngle: 45
+  font: {fileID: 0}
+  leaderboardTitle: Top Scores
+  prizeText: 
+  collectEmail: 1
+  emailConsentText: 'Optional: leave your email and {brand} may contact you about this event. It is used only for this event and deleted afterwards.'

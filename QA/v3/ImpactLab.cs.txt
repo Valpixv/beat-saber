@@ -1,0 +1,63 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace BoothSaber.EditorTools
+{
+    /// <summary>
+    /// Development helper: one Unity that stays open without a window and records the game whenever QA/v3/lab/go.txt appears
+    /// (its text = start options for the game). Script and shader changes are picked up before each recording.
+    /// </summary>
+    [InitializeOnLoad]
+    public static class ImpactLab
+    {
+        const string Dir = "QA/v3/lab/", On = "ImpactLab.On", Pending = "ImpactLab.Pending", Running = "ImpactLab.Running";
+
+        static ImpactLab()
+        {
+            if (!SessionState.GetBool(On, false)) return;
+            CommandLine.Extra = SessionState.GetString(Pending, "").Split(' ');
+            EditorApplication.update += Tick;
+        }
+
+        public static void Serve()
+        {
+            Directory.CreateDirectory(Dir);
+            SessionState.SetBool(On, true);
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Game.unity");
+            EditorApplication.update += Tick;
+            File.WriteAllText(Dir + "ready.txt", "ready");
+        }
+
+        static void Tick()
+        {
+            if (File.Exists(Dir + "quit.txt")) { File.Delete(Dir + "quit.txt"); EditorApplication.Exit(0); return; }
+            if (EditorApplication.isPlaying)
+            {
+                EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.None; // as the project has it
+                if (!FrameRecorder.Done) return;
+                FrameRecorder.Done = false;
+                SessionState.SetBool(Running, false);
+                EditorApplication.ExitPlaymode();
+                File.WriteAllText(Dir + "done.txt", "done");
+                return;
+            }
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (File.Exists(Dir + "go.txt"))
+            {
+                SessionState.SetString(Pending, File.ReadAllText(Dir + "go.txt").Trim());
+                SessionState.SetBool(Running, true);
+                File.Delete(Dir + "go.txt");
+                AssetDatabase.Refresh();
+                return;
+            }
+            if (!SessionState.GetBool(Running, false)) return;
+            if (EditorUtility.scriptCompilationFailed) { SessionState.SetBool(Running, false); File.WriteAllText(Dir + "done.txt", "compile error"); return; }
+            CommandLine.Extra = SessionState.GetString(Pending, "").Split(' ');
+            EditorSettings.enterPlayModeOptionsEnabled = true; // skips the slow script reload; put back as soon as it plays
+            EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
+            EditorApplication.EnterPlaymode();
+        }
+    }
+}

@@ -1,0 +1,41 @@
+{
+    "name": "BoothSaber.MetaXR",
+    "rootNamespace": "BoothSaber.MetaXR",
+    "references": [
+        "BoothSaber",
+        "Oculus.VR",
+        "meta.xr.mrutilitykit",
+        "Oculus.Haptics",
+        "Meta.XR.Audio"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true,
+    "defineConstraints": [
+        "META_XR_SDK"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.meta.xr.sdk.core",
+            "expression": "1.0.0",
+            "define": "META_XR_SDK"
+        },
+        {
+            "name": "com.meta.xr.mrutilitykit",
+            "expression": "1.0.0",
+            "define": "META_MRUK"
+        },
+        {
+            "name": "com.meta.xr.sdk.haptics",
+            "expression": "1.0.0",
+            "define": "META_HAPTICS"
+        },
+        {
+            "name": "com.meta.xr.sdk.audio",
+            "expression": "1.0.0",
+            "define": "META_AUDIO"
+        }
+    ],
+    "noEngineReferences": false
+}

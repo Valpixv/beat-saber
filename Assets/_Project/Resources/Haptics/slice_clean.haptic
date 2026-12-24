@@ -1,0 +1,125 @@
+{
+  "version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+  },
+  "metadata": {
+    "author": "Booth Saber",
+    "editor": "",
+    "source": "",
+    "project": "",
+    "tags": [],
+    "description": "A cut on the beat: one hard bite, glass bursting, pieces falling"
+  },
+  "signals": {
+    "continuous": {
+      "envelopes": {
+        "amplitude": [
+          {
+            "time": 0,
+            "amplitude": 0
+          },
+          {
+            "time": 0.003,
+            "amplitude": 1,
+            "emphasis": {
+              "amplitude": 1,
+              "frequency": 1
+            }
+          },
+          {
+            "time": 0.024,
+            "amplitude": 0.8
+          },
+          {
+            "time": 0.047,
+            "amplitude": 0.45
+          },
+          {
+            "time": 0.062,
+            "amplitude": 0.32,
+            "emphasis": {
+              "amplitude": 0.55,
+              "frequency": 0.8
+            }
+          },
+          {
+            "time": 0.078,
+            "amplitude": 0.24
+          },
+          {
+            "time": 0.092,
+            "amplitude": 0.24,
+            "emphasis": {
+              "amplitude": 0.45,
+              "frequency": 0.95
+            }
+          },
+          {
+            "time": 0.114,
+            "amplitude": 0.14
+          },
+          {
+            "time": 0.13,
+            "amplitude": 0.16,
+            "emphasis": {
+              "amplitude": 0.35,
+              "frequency": 1
+            }
+          },
+          {
+            "time": 0.157,
+            "amplitude": 0.08
+          },
+          {
+            "time": 0.178,
+            "amplitude": 0.1,
+            "emphasis": {
+              "amplitude": 0.25,
+              "frequency": 1
+            }
+          },
+          {
+            "time": 0.207,
+            "amplitude": 0.05
+          },
+          {
+            "time": 0.232,
+            "amplitude": 0.06,
+            "emphasis": {
+              "amplitude": 0.18,
+              "frequency": 1
+            }
+          },
+          {
+            "time": 0.272,
+            "amplitude": 0
+          }
+        ],
+        "frequency": [
+          {
+            "time": 0,
+            "frequency": 1
+          },
+          {
+            "time": 0.004,
+            "frequency": 0.2
+          },
+          {
+            "time": 0.047,
+            "frequency": 0.25
+          },
+          {
+            "time": 0.062,
+            "frequency": 0.6
+          },
+          {
+            "time": 0.272,
+            "frequency": 0.9
+          }
+        ]
+      }
+    }
+  }
+}
