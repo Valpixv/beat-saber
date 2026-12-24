@@ -8,6 +8,15 @@ A block-slicing rhythm game for company booths. One project, one app per company
 | Runs on | Meta Quest 3 / 3S | a Windows PC with a webcam and a TV |
 | Sees | the real booth (passthrough) or a branded arena | the branded arena on the TV |
 
+![Cutting a block: white flash, glass burst and PERFECT](Docs/Screenshots/hit.png)
+
+| | |
+|---|---|
+| ![Two PERFECT hits while a wall comes closer](Docs/Screenshots/perfect.png) | ![Ducking under an overhead wall with a combo of 14](Docs/Screenshots/duck.png) |
+| ![Blocks with the company logo coming down the tunnel](Docs/Screenshots/tunnel.png) | ![Start screen](Docs/Screenshots/start.png) |
+
+*Screenshots from the PC version of 2026-12-24, played by the built-in bot.*
+
 > Open the project through the short folder **`C:\Users\valpi\bs`** (Unity Hub ▸ Add, Unity 6000.6.12f1). The real folder's path is too long for Unity.
 
 ## Make a version for a company
