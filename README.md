@@ -73,7 +73,7 @@ Unity.exe -batchmode -quit -projectPath C:\Users\valpi\bs -executeMethod BoothSa
 
 Scores and leads are saved after every run in `%USERPROFILE%\AppData\LocalLow\Booth Saber\<app name>` (PC) or the app's `files` folder (Quest). Leads: `exports/leads_*.csv`, emails only from people who agreed.
 
-**Motion sabers:** each saber sits in the palm and points where the index finger points. Hold the index finger out straight; in a fist the saber follows the palm.
+**Motion sabers:** the forearm (elbow to wrist) aims the saber, and the path of the hand decides the cut: slash down for a down arrow, left for a left arrow. Fingers don't matter, so a fist, an open hand or a prop all work. Slash with the whole arm.
 
 **Motion setup:** webcam at the TV, chest to head height, 2 to 3 m in front of the player, whole upper body in the picture, light on the player and not behind them. Put a mark on the floor. The corner picture has a green frame when the player is tracked. The camera picture is never recorded, saved or sent.
 
@@ -87,7 +87,7 @@ SongConductor (audio clock) ─► NoteSpawner / WallSpawner ─► Note / Wall 
 SaberControl (Quest controllers | webcam | mouse | bot) ─► Saber ─► CutDetector ─► ScoreManager + JuiceManager
 BrandCatalog ─► BrandManager (BrandPack) ─► blocks, sabers, walls, ArenaEnvironment, sounds
 BoothFlow (visitor) + OperatorMenu (staff) + LeaderboardService
-WebcamBodyTracker ─► HandAndBodyModel (MediaPipe Holistic) ─► BodyMapper ─► IBodyTracker
+WebcamBodyTracker ─► RtmPoseModel (YOLOX finds the player, RTMPose measures the arms) ─► BodyMapper ─► IBodyTracker
 ImpactFx (flash, glass, sparks, arena light) + JuiceManager (halves, words) + BeatGuide (hit line) + AudioBank
 ```
 - Brands: `Assets/_Project/Brands/<Company>/`. The Meta parts are in `Scripts/MetaXR`, the webcam parts in `Scripts/Motion` (PC only).

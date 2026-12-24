@@ -43,7 +43,7 @@ namespace BoothSaber
                 : Game.Mode == BoothMode.Motion ? SaberDriveMode.Body : SaberDriveMode.Desktop;
             if (want != lastMode)
             {
-                foreach (var s in Game.Sabers) if (s) s.ResetHistory();
+                foreach (var s in Game.Sabers) if (s) { s.ResetHistory(); s.ArmSlash = Vector2.zero; }
                 if (want == SaberDriveMode.Bot) bot.Reset(Skill);
                 lastMode = want;
             }
@@ -112,6 +112,7 @@ namespace BoothSaber
                 else if (handSeen[h]) { RestPose(s, h); s.ResetHistory(); }
                 else RestPose(s, h);
                 handSeen[h] = seen;
+                s.ArmSlash = seen ? body.Slash(h) : Vector2.zero;
             }
         }
 

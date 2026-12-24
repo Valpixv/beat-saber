@@ -1,7 +1,7 @@
 {
     "name": "BoothSaber.Tests.EditMode",
     "rootNamespace": "BoothSaber.Tests",
-    "references": [ "BoothSaber", "BoothSaber.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+    "references": [ "BoothSaber", "BoothSaber.Editor", "BoothSaber.Motion", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
     "includePlatforms": [ "Editor" ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

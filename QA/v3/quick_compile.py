@@ -41,7 +41,8 @@ def compile_(job):
             f = ref + '.dll'
             path = built.get(f) or f'Library/ScriptAssemblies/{f}'
             if f not in have and os.path.exists(path): lines.append(f'-r:"{path}"')
-    lines.append('-define:BS_MEDIAPIPE')
+    for dll in glob.glob('Assets/Plugins/*/Microsoft.*.dll'):
+        if os.path.basename(dll) not in have: lines.append(f'-r:"{dll}"')
     dll = os.path.join(out, name + '.dll')
     for d, _, fs in os.walk(root):
         d = d.replace('\\', '/')

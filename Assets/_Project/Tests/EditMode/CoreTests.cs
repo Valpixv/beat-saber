@@ -688,19 +688,52 @@ namespace BoothSaber.Tests
                 for (int i = 0; i < 45; i++, t += 1 / 30.0) m.Add(Person(ppm, cx, 420, 0.5f), conf, t);
                 Assert.IsTrue(m.Present && m.Measured, "raised hands measure the player");
                 for (int i = 0; i < 30; i++, t += 1 / 30.0) m.Add(Person(ppm, cx, 420, 0.1f), conf, t);
-                Assert.IsTrue(m.TryHand(0, t, out var left, out _));
+                Assert.IsTrue(m.TryHand(0, t, out var left, out var bladeL));
                 Assert.IsTrue(m.TryHand(1, t, out var right, out var blade));
+                left += bladeL * ((Cfg.HitZ - left.z) / bladeL.z);
+                right += blade * ((Cfg.HitZ - right.z) / blade.z);
                 Assert.AreEqual(-0.3f, left.x, 0.03f);
                 Assert.AreEqual(0.3f, right.x, 0.03f);
-                Assert.AreEqual(BodyMapper.ShoulderY + 0.1f, right.y, 0.03f);
+                Assert.AreEqual(BodyMapper.ShoulderY + 0.26f, right.y, 0.03f, "the blade crosses the hit line where the forearm aims");
                 Assert.Greater(blade.z, 0.1f, "blade points at the blocks");
                 Assert.AreEqual(1.6f, m.Head(t).y, 0.06f);
+                // Wind up, then slash down: only the way down counts.
+                for (int i = 1; i <= 4; i++, t += 1 / 30.0) m.Add(Person(ppm, cx, 420, 0.1f + 0.08f * i), conf, t);
+                for (int i = 1; i <= 3; i++, t += 1 / 30.0) m.Add(Person(ppm, cx, 420, 0.42f - 0.12f * i), conf, t);
+                Assert.Less(Vector2.Angle(m.Slash(1, t), Vector2.down), 5f);
+                Assert.AreEqual(3.6f, m.Slash(1, t).magnitude, 0.3f);
                 // Duck: the head goes under an overhead wall although the body got shorter in the picture.
                 for (int i = 0; i < 30; i++, t += 1 / 30.0) m.Add(Person(ppm, cx, 420 - 0.4f * ppm, 0.1f), conf, t);
                 Assert.Less(m.Head(t).y, 1.3f);
                 m.Lost(t); m.Lost(t + 0.5);
                 Assert.IsFalse(m.Present);
             }
+        }
+
+        /// <summary>The real webcam models on a still picture (no camera, no window).</summary>
+        [Test]
+        public void RtmPose_FindsThePlayer()
+        {
+            const string file = "QA/v3/pose_test.png", folder = "Assets/_Project/Motion/";
+            if (!System.IO.File.Exists(file)) Assert.Ignore("no test picture");
+            var tex = new Texture2D(2, 2);
+            tex.LoadImage(System.IO.File.ReadAllBytes(file));
+            using (var model = new BoothSaber.Motion.RtmPoseModel(System.IO.File.ReadAllBytes(folder + "person_finder.bytes"), System.IO.File.ReadAllBytes(folder + "rtmpose_s.bytes")))
+            {
+                var px = tex.GetPixels32();
+                var clock = new System.Diagnostics.Stopwatch();
+                for (int i = 0; i < 12; i++)
+                {
+                    if (i == 2) clock.Start();
+                    Assert.IsTrue(model.Track(px, tex.width, tex.height, false, i / 30.0, false));
+                }
+                Debug.Log($"[Test] RTMPose {clock.ElapsedMilliseconds / 10f:0.0} ms per picture");
+                float up = tex.height - 1;
+                Assert.Less(Vector2.Distance(model.Points[0], new Vector2(546, up - 378)), 15f, "nose");
+                Assert.Less(Vector2.Distance(model.Points[11], new Vector2(729, up - 557)), 25f, "left shoulder");
+                Assert.Less(Vector2.Distance(model.Points[12], new Vector2(370, up - 551)), 25f, "right shoulder");
+            }
+            Object.DestroyImmediate(tex);
         }
 
         [Test]

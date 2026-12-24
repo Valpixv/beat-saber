@@ -71,7 +71,7 @@ namespace BoothSaber
                 }
 
                 // Slow contact doesn't cut (no accidental bad cuts from a resting blade).
-                if (s.TipSpeed < Cfg.MinCutSpeed) { n.transform.position = flying; continue; }
+                if (Mathf.Max(s.TipSpeed, s.ArmSlash.magnitude) < Cfg.MinCutSpeed) { n.transform.position = flying; continue; }
 
                 var info = Evaluate(n, s);
                 // Winding up through a block that isn't due yet is not a mistake.
@@ -82,9 +82,10 @@ namespace BoothSaber
 
         public static CutInfo Evaluate(Note n, Saber s)
         {
-            Vector3 vel = s.TipVelocity;
+            // A webcam corrects the blade in small jumps; the path of the arm over the last pictures is the honest direction.
+            Vector3 vel = s.ArmSlash.sqrMagnitude > 0.25f ? (Vector3)s.ArmSlash : s.TipVelocity;
             Vector3 center = n.transform.position;
-            var info = new CutInfo { saber = s, speed = s.TipSpeed, songTime = Game.Conductor != null ? Game.Conductor.SongTime : 0f };
+            var info = new CutInfo { saber = s, speed = Mathf.Max(s.TipSpeed, s.ArmSlash.magnitude), songTime = Game.Conductor != null ? Game.Conductor.SongTime : 0f };
             info.swingDir = vel.sqrMagnitude > 1e-8f ? vel.normalized : Vector3.down;
             Vector3 blade = (s.Tip - s.Base).normalized;
             Vector3 normal = Vector3.Cross(blade, info.swingDir);

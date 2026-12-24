@@ -60,6 +60,8 @@ namespace BoothSaber
         Vector3 Head { get; }
         /// <summary>Saber grip pose for a hand, smoothed and predicted to now.</summary>
         bool TryHand(int hand, out Vector3 position, out Quaternion rotation);
+        /// <summary>Speed and direction of the slash this hand is in (m/s across the screen), zero when it hangs still.</summary>
+        Vector2 Slash(int hand);
         /// <summary>Where a hand points on the screen (viewport 0..1), for hold-to-select buttons.</summary>
         bool TryCursor(int hand, out Vector2 viewport);
         /// <summary>The game is closing: switch the camera off.</summary>

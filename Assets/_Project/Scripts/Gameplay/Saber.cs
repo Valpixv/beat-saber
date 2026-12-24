@@ -25,6 +25,8 @@ namespace BoothSaber
         public bool HasPrev { get; private set; }
         public Vector3 BladeDir => transform.forward;
         [System.NonSerialized] public bool CuttingEnabled;
+        /// <summary>Webcam play: speed and direction of the arm's slash, which decides the cut. Zero = the blade's own movement does.</summary>
+        [System.NonSerialized] public Vector2 ArmSlash;
 
         // 10-frame base/tip buffer (sweeps) + longer direction history (pre-swing angle).
         const int Ring = 10;

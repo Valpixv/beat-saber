@@ -2,43 +2,28 @@ using UnityEngine;
 
 namespace BoothSaber
 {
-    /// <summary>One hand in a webcam picture: 21 points (0 wrist, 5 to 8 index finger from knuckle to tip, 9 middle knuckle).</summary>
-    public class HandPoints
-    {
-        public const int Count = 21;
-        public bool Seen;
-        /// <summary>Picture pixels, y up, not mirrored.</summary>
-        public readonly Vector2[] Picture = new Vector2[Count];
-        /// <summary>Real size around the hand's centre: x right in the picture, y up, z away from the camera.</summary>
-        public readonly Vector3[] Metres = new Vector3[Count];
-
-        public void CopyFrom(HandPoints o)
-        {
-            Seen = o.Seen;
-            if (!Seen) return;
-            System.Array.Copy(o.Picture, Picture, Count);
-            System.Array.Copy(o.Metres, Metres, Count);
-        }
-    }
-
     /// <summary>
     /// Turns the 33 body points of a webcam picture into game space for Motion mode. Every player is scaled to the same
     /// body, so tall and small people, near or far from the camera, reach the same lanes. Pure maths (no camera, no AI),
     /// so it can be tested.
     /// <para>Points: x, y in picture pixels, y up, not mirrored. The player faces the camera, so x is flipped: their
     /// right hand moves the right saber on the right side.</para>
-    /// <para>A saber sits in the player's palm and points where the index finger points. When a fast swing blurs the
-    /// fingers, it follows the forearm, keeping the angle the finger last had to it.</para>
+    /// <para>The forearm aims the saber: elbow to wrist, carried on past the hand, is where the blade crosses the line on
+    /// which blocks are cut. Fingers don't matter. The path of the wrist decides the direction of a cut.</para>
     /// </summary>
     public class BodyMapper
     {
         public const int Points = 33;
         // Scaled body, in metres: what a 1.7 m player measures in the headset version.
         public const float ShoulderY = 1.35f;
-        const float Torso = 0.5f, Shoulders = 0.36f, Forearm = 0.27f;
+        const float Torso = 0.5f, Shoulders = 0.36f;
+        /// <summary>How far past the wrist the arm aims, in forearms. Enough to reach the outer lanes with a straight arm.</summary>
+        const float Carry = 0.8f;
+        /// <summary>Below this a point is hidden or guessed (RTMPose: 0.5 to 0.9 when visible, under 0.2 when not).</summary>
+        const float Sure = 0.28f;
         /// <summary>Camera + driver delay before a picture reaches us, added to the prediction.</summary>
         public const float CameraDelay = 0.04f;
-        const float MaxAhead = 0.11f;
+        const float MaxAhead = 0.09f;
 
         public bool Present { get; private set; }
         public bool Measured { get; private set; }
@@ -49,10 +34,15 @@ namespace BoothSaber
         double lastTime = -1, lostSince = -1;
         OneEuro head = new OneEuro(1.5f, 1.2f);
         readonly OneEuro[] wrist = { new OneEuro(1.8f, 2.6f), new OneEuro(1.8f, 2.6f) };
-        readonly OneEuro[] dir = { new OneEuro(1.8f, 2.6f), new OneEuro(1.8f, 2.6f) };
+        readonly OneEuro[] aim = { new OneEuro(1.8f, 2.6f), new OneEuro(1.8f, 2.6f) };
         readonly double[] seen = { -1, -1 };
-        readonly Quaternion[] bend = { Quaternion.identity, Quaternion.identity }; // from the forearm to the finger
-        readonly Vector3[] palm = new Vector3[2];                                  // from the wrist to the palm
+        readonly Vector3[] forearm = new Vector3[2];
+
+        // The last wrist positions as measured, newest at "head": a slash is read from its path.
+        const int Path = 8;
+        readonly Vector2[,] path = new Vector2[2, Path];
+        readonly double[,] pathTime = new double[2, Path];
+        readonly int[] pathHead = new int[2], pathCount = new int[2];
 
         // BlazePose numbers: nose, shoulders, elbows, wrists, hips (left, right of the player).
         const int Nose = 0;
@@ -66,8 +56,12 @@ namespace BoothSaber
             HandsRaised = 0f;
             seen[0] = seen[1] = -1;
             head.Reset();
-            for (int h = 0; h < 2; h++) { wrist[h].Reset(); dir[h].Reset(); }
+            for (int h = 0; h < 2; h++) ResetArm(h);
         }
+
+        void ResetArm(int h) { wrist[h].Reset(); aim[h].Reset(); forearm[h] = Vector3.zero; pathCount[h] = 0; }
+
+        public bool ArmSeen(int h) => Present && lastTime >= 0 && lastTime - seen[h] < 0.1 && seen[h] >= 0;
 
         /// <summary>No person in this picture.</summary>
         public void Lost(double time)
@@ -79,10 +73,9 @@ namespace BoothSaber
         }
 
         /// <param name="conf">0..1 per point: how sure the model is that it sees it</param>
-        /// <param name="hands">left and right hand of the player, when their fingers are measured too</param>
-        public void Add(Vector2[] p, float[] conf, double time, HandPoints[] hands = null)
+        public void Add(Vector2[] p, float[] conf, double time)
         {
-            if (Mathf.Min(conf[Sh[0]], conf[Sh[1]]) < 0.5f) { Lost(time); return; }
+            if (Mathf.Min(conf[Sh[0]], conf[Sh[1]]) < Sure) { Lost(time); return; }
             float dt = lastTime < 0 ? 0f : Mathf.Clamp((float)(time - lastTime), 0f, 0.2f);
             lastTime = time;
             lostSince = -1;
@@ -90,10 +83,11 @@ namespace BoothSaber
 
             Vector2 mid = (p[Sh[0]] + p[Sh[1]]) * 0.5f, hips = (p[Hip[0]] + p[Hip[1]]) * 0.5f;
             // Whichever is larger: ducking or leaning shortens the torso, turning sideways narrows the shoulders.
-            float ppm = Mathf.Max(Vector2.Distance(mid, hips) / Torso, Vector2.Distance(p[Sh[0]], p[Sh[1]]) / Shoulders);
+            float ppm = Vector2.Distance(p[Sh[0]], p[Sh[1]]) / Shoulders;
+            if (Mathf.Min(conf[Hip[0]], conf[Hip[1]]) > Sure) ppm = Mathf.Max(ppm, Vector2.Distance(mid, hips) / Torso);
             if (ppm < 1f) { Lost(time); return; }
 
-            bool up = p[Wr[0]].y > p[Nose].y && p[Wr[1]].y > p[Nose].y && conf[Wr[0]] > 0.3f && conf[Wr[1]] > 0.3f;
+            bool up = p[Wr[0]].y > p[Nose].y && p[Wr[1]].y > p[Nose].y && conf[Wr[0]] > Sure && conf[Wr[1]] > Sure;
             HandsRaised = up ? HandsRaised + dt : 0f;
 
             if (PixelsPerMetre <= 0f) { PixelsPerMetre = ppm; centreX = mid.x; shoulderPx = mid.y; }
@@ -109,75 +103,42 @@ namespace BoothSaber
             else centreX = Mathf.Lerp(centreX, mid.x, 1f - Mathf.Exp(-dt / 25f)); // people drift off the mark during a song
 
             head.Add(ToGame(p[Nose]) + new Vector3(0, 0.03f, 0), time);
-            int wrong = hands != null ? SameHandTwice(hands, p, ppm) : -1;
             for (int h = 0; h < 2; h++)
             {
-                bool arm = Mathf.Min(conf[El[h]], conf[Wr[h]]) >= 0.3f;
-                bool finger = hands != null && hands[h].Seen && h != wrong && (!arm || Vector2.Distance(hands[h].Picture[0], p[Wr[h]]) < 0.3f * ppm);
-                if (!arm && !finger) continue;
-                if (seen[h] < 0 || time - seen[h] > 0.3)
-                {
-                    wrist[h].Reset(); dir[h].Reset();
-                    bend[h] = Quaternion.identity; palm[h] = Vector3.zero;
-                }
+                if (conf[Wr[h]] < Sure) continue;
+                if (seen[h] < 0 || time - seen[h] > 0.3) ResetArm(h);
                 seen[h] = time;
-
-                Vector3 w = arm ? ToGame(p[Wr[h]]) : default, fore = arm ? ForearmDir(p[El[h]], p[Wr[h]]) : default, d;
-                if (finger)
-                {
-                    Vector3 centre = ToGame((hands[h].Picture[0] + hands[h].Picture[9]) * 0.5f);
-                    d = IndexDir(hands[h]);
-                    if (arm) { bend[h] = Quaternion.FromToRotation(fore, d); palm[h] = centre - w; }
-                    w = centre;
-                }
-                else
-                {
-                    d = bend[h] * fore;
-                    w += palm[h];
-                    float k = 1f - Mathf.Exp(-dt / 0.8f);
-                    bend[h] = Quaternion.Slerp(bend[h], Quaternion.identity, k);
-                    palm[h] = Vector3.Lerp(palm[h], Vector3.zero, k);
-                }
-                dir[h].Add(d, time);
+                Vector3 w = ToGame(p[Wr[h]]);
+                if (conf[El[h]] >= Sure) forearm[h] = Vector3.ClampMagnitude(w - ToGame(p[El[h]]), 0.35f);
                 wrist[h].Add(w, time);
+                aim[h].Add(w + forearm[h] * Carry, time);
+                pathHead[h] = (pathHead[h] + 1) % Path;
+                path[h, pathHead[h]] = w;
+                pathTime[h, pathHead[h]] = time;
+                pathCount[h] = Mathf.Min(pathCount[h] + 1, Path);
             }
         }
 
         /// <summary>
-        /// One camera sees no depth, but a forearm has a fixed length: what is missing in the picture points at the screen.
+        /// Speed and direction of the slash the hand is in: its way over the last tenth of a second, back to where it last
+        /// turned round, so winding up doesn't count. Single pictures are too jumpy for this.
         /// </summary>
-        Vector3 ForearmDir(Vector2 elbow, Vector2 hand)
+        public Vector2 Slash(int h, double now)
         {
-            Vector3 d = ToGame(hand) - ToGame(elbow);
-            float flat = Mathf.Min(new Vector2(d.x, d.y).magnitude, Forearm);
-            d.z = Mathf.Max(Mathf.Sqrt(Forearm * Forearm - flat * flat), Forearm * 0.35f);
-            return d.normalized;
-        }
-
-        /// <summary>Where the index finger points, in game space. In a closed fist: the way the palm points.</summary>
-        public static Vector3 IndexDir(HandPoints h)
-        {
-            Vector3 lower = h.Metres[6] - h.Metres[5], upper = h.Metres[8] - h.Metres[6];
-            float straight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.6f, Vector3.Dot(lower.normalized, upper.normalized)));
-            Vector3 d = Vector3.Slerp(Between(h, 0, 5), Between(h, 5, 8), straight);
-            return d.sqrMagnitude > 1e-6f ? d.normalized : Vector3.forward;
-        }
-
-        /// <summary>From one hand point to another: the angle comes from the picture, which is sharper, the depth from the real-size hand.</summary>
-        static Vector3 Between(HandPoints h, int a, int b)
-        {
-            Vector3 real = h.Metres[b] - h.Metres[a];
-            Vector2 seen = h.Picture[b] - h.Picture[a], flat = new Vector2(real.x, real.y);
-            if (seen.sqrMagnitude > 1f) flat = seen.normalized * flat.magnitude;
-            return new Vector3(-flat.x, flat.y, -real.z).normalized; // mirrored, and towards the camera is into the game
-        }
-
-        /// <summary>When one hand passes the other, both can be measured on the same hand. Returns the one that is wrong, or -1.</summary>
-        static int SameHandTwice(HandPoints[] hands, Vector2[] p, float ppm)
-        {
-            if (!hands[0].Seen || !hands[1].Seen) return -1;
-            if (Vector2.Distance(hands[0].Picture[9], hands[1].Picture[9]) > 0.06f * ppm || Vector2.Distance(p[Wr[0]], p[Wr[1]]) < 0.15f * ppm) return -1;
-            return Vector2.Distance(hands[0].Picture[0], p[Wr[0]]) > Vector2.Distance(hands[1].Picture[0], p[Wr[1]]) ? 0 : 1;
+            if (!Present || pathCount[h] < 2 || now - seen[h] > 0.2) return Vector2.zero;
+            int newest = pathHead[h], at = newest;
+            Vector2 way = Vector2.zero;
+            for (int i = 1; i < pathCount[h]; i++)
+            {
+                int before = (newest - i + Path) % Path;
+                if (i > 1 && pathTime[h, newest] - pathTime[h, before] > 0.12) break;
+                Vector2 step = path[h, at] - path[h, before];
+                if (Vector2.Dot(step, way) < 0f) break;
+                way += step;
+                at = before;
+            }
+            float took = (float)(pathTime[h, newest] - pathTime[h, at]);
+            return took > 1e-3f ? way / took : Vector2.zero;
         }
 
         Vector3 ToGame(Vector2 px) => new Vector3((centreX - px.x) / PixelsPerMetre, ShoulderY + (px.y - shoulderPx) / PixelsPerMetre, 0f);
@@ -191,12 +152,13 @@ namespace BoothSaber
             pos = default; blade = Vector3.forward;
             if (!Present || seen[h] < 0 || now - seen[h] > 0.25) return false;
             float t = Lead(now);
-            pos = wrist[h].Ahead(t);
-            blade = dir[h].Ahead(t);
-            blade.z = Mathf.Max(blade.z, 0.15f);
-            blade.Normalize();
+            Vector3 a = aim[h].Ahead(t);
+            // The blade turns about a point in front of the chest that gives way a little, so the tip draws the slash large.
+            var pivot = new Vector3(Mathf.Lerp(h == 0 ? -0.18f : 0.18f, a.x, 0.35f), Mathf.Lerp(ShoulderY - 0.2f, a.y, 0.3f), Cfg.HitZ - 0.75f);
+            a.z = Cfg.HitZ;
+            blade = (a - pivot).normalized;
             // Depth is the one thing a camera can't measure well, so the blade always crosses the line where blocks are cut.
-            pos.z = Cfg.HitZ - 0.6f * Cfg.BladeLength * blade.z;
+            pos = a - blade * (0.85f * Cfg.BladeLength);
             return true;
         }
 

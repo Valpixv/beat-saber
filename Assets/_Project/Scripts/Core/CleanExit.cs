@@ -19,6 +19,7 @@ namespace BoothSaber
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Init()
         {
+            if (Application.isBatchMode) AudioListener.volume = 0f; // checks without a window are silent too
             // The automatic checks end by themselves and report through their own exit code.
             if (CommandLine.Has("-playtest")) return;
             Application.quitting += () =>

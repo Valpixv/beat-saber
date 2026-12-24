@@ -10,7 +10,6 @@
     "versionDefines": [
         { "name": "com.unity.render-pipelines.universal", "expression": "1.0.0", "define": "BS_URP" },
         { "name": "com.meta.xr.sdk.core", "expression": "1.0.0", "define": "META_XR_SDK" },
-        { "name": "com.github.homuler.mediapipe", "expression": "0.16.0", "define": "BS_MEDIAPIPE" },
         { "name": "com.unity.xr.openxr", "expression": "1.0.0", "define": "BS_OPENXR" }
     ],
     "noEngineReferences": false

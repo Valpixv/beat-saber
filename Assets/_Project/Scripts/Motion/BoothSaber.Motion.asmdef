@@ -1,14 +1,17 @@
 {
     "name": "BoothSaber.Motion",
     "rootNamespace": "BoothSaber.Motion",
-    "references": [ "BoothSaber", "Mediapipe.Runtime" ],
-    "includePlatforms": [ "Editor", "WindowsStandalone64" ],
+    "references": [
+        "BoothSaber"
+    ],
+    "includePlatforms": [
+        "Editor",
+        "WindowsStandalone64"
+    ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "autoReferenced": false,
-    "defineConstraints": [ "BS_MEDIAPIPE" ],
-    "versionDefines": [
-        { "name": "com.github.homuler.mediapipe", "expression": "0.16.0", "define": "BS_MEDIAPIPE" }
-    ],
+    "defineConstraints": [],
+    "versionDefines": [],
     "noEngineReferences": false
 }
